@@ -236,7 +236,8 @@ The other venues are refused:
 - **On chain (Kuru, KURU2, Perpl, Crystal, UNIV3, UNIV4) and HelloTrade:** an
   on-chain event's time is its block's whole second and its place in the block
   decides its order, and HelloTrade's replay does not read its venue time.
-- **Upbit and Databento:** market-data-only (no simulator queue model).
+- **CDC, KuCoin, Polymarket, Upbit, and Databento:** market-data-only (no
+  simulator queue model).
 
 Replay holds the whole run's packets for a simulator on venue time, as it
 does for a negative `fill_delta_vs_md_ms`. It loads them only through the

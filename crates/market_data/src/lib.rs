@@ -44,6 +44,7 @@ pub mod nats_auth;
 pub mod okx;
 mod onchain;
 pub mod perpl;
+pub mod polymarket;
 pub mod process_lock;
 mod quantity_scaling;
 pub mod recorded_instruments;

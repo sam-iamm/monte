@@ -67,6 +67,7 @@ pub enum SourceExchange {
     Lighter,
     Okx,
     Perpl,
+    Polymarket,
     Crystal,
     HelloTrade,
     /// Uniswap v3 pools, drawn as a book of one-tick levels.
@@ -116,6 +117,7 @@ impl SourceExchange {
             Some(("LIGHTER", _)) => Self::Lighter,
             Some(("OKX", _)) => Self::Okx,
             Some(("PERPL", _)) => Self::Perpl,
+            Some(("POLYMARKET", _)) => Self::Polymarket,
             Some(("CRYSTAL", _)) => Self::Crystal,
             Some(("HELLOTRADE", _)) => Self::HelloTrade,
             Some(("UNIV3", _)) => Self::Univ3,
@@ -148,6 +150,7 @@ impl SourceExchange {
             | Self::Kucoin
             | Self::Lighter
             | Self::Okx
+            | Self::Polymarket
             | Self::HelloTrade
             | Self::Upbit
             | Self::DatabentoMbo(_)
@@ -177,6 +180,7 @@ impl SourceExchange {
             | Self::Kucoin
             | Self::Lighter
             | Self::Okx
+            | Self::Polymarket
             | Self::HelloTrade
             | Self::Univ3
             | Self::Univ4
@@ -213,6 +217,7 @@ impl SourceExchange {
             | Self::Kuru
             | Self::Kuru2
             | Self::Perpl
+            | Self::Polymarket
             | Self::Crystal
             | Self::HelloTrade
             | Self::Upbit
@@ -234,15 +239,17 @@ impl SourceExchange {
     /// This asks what the feed can count on arriving, not who sends it or how
     /// it is tagged: Hyperliquid, HelloTrade, and Upbit send a whole book as
     /// every book message, Binance's diff-depth recorder, Bitget's recorder,
-    /// CDC's book recorder, Gate's OBU recorder, KuCoin's OBU recorder, and the
-    /// Kraken recorder archive an image of their own book every minute and
-    /// publish it as a venue snapshot (Bitget's, CDC's, Gate's, KuCoin's, and
-    /// Kraken's from their first recording), and the order-keyed recorders and
-    /// the UNIV3 and UNIV4 recorders publish one a minute as a recorder
-    /// snapshot (`MarketDataUpdate::is_recorder_book_snapshot`). All three
-    /// wait. See `Feed::is_valid` and `docs/architecture/feed-validity.md`.
+    /// CDC's book recorder, Gate's OBU recorder, KuCoin's OBU recorder,
+    /// Kraken's recorder, and Polymarket's recorder archive an image of their
+    /// own book every minute and publish it as a venue snapshot (Bitget's,
+    /// CDC's, Gate's, KuCoin's, Kraken's, and Polymarket's from their first
+    /// recording), and the order-keyed recorders and the UNIV3 and UNIV4
+    /// recorders publish one a minute as a recorder snapshot
+    /// (`MarketDataUpdate::is_recorder_book_snapshot`). All three wait. See
+    /// `Feed::is_valid` and `docs/architecture/feed-validity.md`.
     ///
-    /// Only Binance, Bitget, CDC, Gate, KuCoin, and Kraken are held back by this. Every other venue answering true
+    /// Only Binance, Bitget, CDC, Gate, KuCoin, Kraken, and Polymarket are held
+    /// back by this. Every other venue answering true
     /// publishes no level update for the seeding count to reach: the three
     /// above send whole books alone, and an order-keyed venue's updates go
     /// through `Feed::apply_order_book_update`, which never counted. Non-MBO
@@ -264,6 +271,7 @@ impl SourceExchange {
             | Self::Kuru
             | Self::Kuru2
             | Self::Perpl
+            | Self::Polymarket
             | Self::Crystal
             | Self::Univ3
             | Self::Univ4
@@ -297,6 +305,7 @@ impl SourceExchange {
             | Self::Kuru
             | Self::Kuru2
             | Self::Perpl
+            | Self::Polymarket
             | Self::Crystal
             | Self::Univ3
             | Self::Univ4
@@ -1318,6 +1327,7 @@ mod tests {
             "LIGHTER",
             "OKX",
             "PERPL",
+            "POLYMARKET",
             "CRYSTAL",
             "HELLOTRADE",
             "UPBIT",
@@ -1510,5 +1520,16 @@ mod tests {
             assert!(cdc.feed_waits_for_a_snapshot());
             assert!(cdc.trades_lead_the_book());
         }
+    }
+
+    #[test]
+    fn polymarket_is_uncapped_waits_for_snapshot_and_does_not_clean_book_on_trades() {
+        let pm = exchange("POLYMARKET.FEDJAN2027_YES_01234567");
+        assert_eq!(pm, SourceExchange::Polymarket);
+        assert!(!pm.is_onchain());
+        assert!(!pm.is_order_by_order());
+        assert!(!pm.caps_book_depth());
+        assert!(pm.feed_waits_for_a_snapshot());
+        assert!(!pm.trades_lead_the_book());
     }
 }

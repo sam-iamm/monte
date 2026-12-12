@@ -118,6 +118,7 @@ Venues that resolve their own markets, and the entry each lists:
 | CDC | `{"instrument_name": "BTC_USD"}` or `{"instrument_name": "BTCUSD-PERP"}` |
 | Coinbase | `{"product_id": "MON-USD"}` |
 | Kraken | `{"pair": "BTC/USD"}` |
+| Polymarket | `{"token_id": "<clob_token_id>"}`; named `POLYMARKET.<SLUG>_<OUTCOME>_<HASH8>` |
 | Upbit | `{"market": "KRW-BTC"}` |
 | Lighter | `{"market_index": 91}` |
 | Databento | `{"raw_symbol": "SPY"}`, within `DATABENTO_DATASET` / `DATABENTO_SCHEMA`; named `DB.EQUSM.<symbol>` for `EQUS.MINI` and `<MIC>.<schema namespace>.<symbol>` (e.g. `XNAS.DBCMBP1.<symbol>`, `XNAS.DBMBP10.<symbol>`, `XNAS.DBMBO.<symbol>`) for single-exchange feeds |
