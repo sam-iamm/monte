@@ -11,7 +11,7 @@
 
 use crate::{
     binance, bitget, bybit, cdc, coinbase, crystal, gate, hellotrade, hyperliquid, kraken, kucoin,
-    kuru, kuru2, lighter, okx, perpl, univ3, univ4,
+    kuru, kuru2, lighter, okx, perpl, polymarket, univ3, univ4,
 };
 use monte_execution::FeeBps;
 
@@ -85,6 +85,11 @@ pub fn default_fee_bps(instrument: &str) -> Option<FeeBps> {
         // suffix (`<chain>.<BASE><QUOTE>_<pips>`). Swappers pay the fee; LPs
         // earn it as a negative maker fee (rebate), before any protocol cut.
         univ3::definition::VENUE | univ4::definition::VENUE => clmm_pool_fees(symbol),
+        // Polymarket fees vary per market (0% on many markets; nonlinear
+        // price-dependent taker fees `C * p * rate * (p * (1 - p))^exp` with
+        // maker rebates on fee-enabled markets, docs.polymarket.com, 2026-12),
+        // so there is no single flat bps default.
+        polymarket::VENUE => None,
         _ => None,
     }
 }
@@ -170,6 +175,7 @@ mod tests {
     fn non_trading_and_unknown_venues_have_no_default() {
         for instrument in [
             "DB.EQUSM.AAPL",
+            "POLYMARKET.TEST_YES_01234567",
             "NOWHERE.BTCUSD",
             "BTCUSD",
             "UNIV3.143.MONUSDC_10000",
